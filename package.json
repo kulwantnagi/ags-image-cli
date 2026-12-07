@@ -1,0 +1,59 @@
+{
+  "name": "ags-image-cli",
+  "version": "8.0.0",
+  "type": "module",
+  "description": "AGS Image CLI by AI Growth Skool: image generation from the terminal — GPT Image 2.6 Sunburst/Flare, GPT Image 2 (free on ChatGPT Plus/Pro via Codex OAuth) and Nano Banana 2.1 (Gemini) with true 4K, routed through one CLI.",
+  "bin": {
+    "ags-image-cli": "./bin/ags-image-cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "npx tsc --noEmit && node --import tsx/esm --test tests/*.test.mts",
+    "typecheck": "tsc --noEmit",
+    "sync:skill": "node scripts/sync-skill.mjs",
+    "build:binaries": "./scripts/build-binaries.sh"
+  },
+  "keywords": [
+    "image-generation",
+    "gpt-image-2",
+    "gpt-image",
+    "gemini",
+    "openai",
+    "openrouter",
+    "chatgpt",
+    "codex",
+    "nano-banana",
+    "cli",
+    "ai",
+    "text-to-image"
+  ],
+  "author": "Kulwant Nagi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kulwantnagi/ags-image-cli.git"
+  },
+  "homepage": "https://github.com/kulwantnagi/ags-image-cli#readme",
+  "bugs": {
+    "url": "https://github.com/kulwantnagi/ags-image-cli/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "commander": "^15.1.0",
+    "google-auth-library": "^11.3.4",
+    "nanospinner": "^1.2.2",
+    "picocolors": "^1.1.1",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

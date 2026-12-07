@@ -1,0 +1,133 @@
+name: release
+
+# Triggered by pushing a tag like `v4.2.0`. Produces cross-platform standalone
+# binaries using `bun build --compile`, uploads them to the matching GitHub
+# Release, and prints an updated Homebrew formula stanza in the job summary
+# that can be pasted into kulwantnagi/homebrew-tap.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Sanity-check version is in sync everywhere
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(node -p "require('./package.json').version")
+          SRC=$(grep -oE "'[0-9]+\.[0-9]+\.[0-9]+'" src/version.ts | head -1 | tr -d "'")
+          BREW=$(grep -oE 'version "[0-9]+\.[0-9]+\.[0-9]+"' Formula/ags-image-cli.rb | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          echo "tag=$TAG package=$PKG src=$SRC brew=$BREW"
+          if [[ "$TAG" != "$PKG" ]] || [[ "$TAG" != "$SRC" ]] || [[ "$TAG" != "$BREW" ]]; then
+            echo "::error::version mismatch: tag=$TAG package.json=$PKG src/version.ts=$SRC Formula/ags-image-cli.rb=$BREW"
+            echo "::error::run ./scripts/bump-version.sh $TAG locally, commit, re-tag, and re-push."
+            exit 1
+          fi
+
+      - name: Install npm deps (for `npm test`)
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Smoke-test the packed npm tarball in a clean prefix
+        run: |
+          set -euo pipefail
+          npm pack
+          TARBALL=$(ls ags-image-cli-*.tgz)
+          PREFIX=$(mktemp -d)
+          npm install -g --prefix "$PREFIX" "./$TARBALL"
+          BIN="$PREFIX/bin/ags-image-cli"
+          test "$("$BIN" --version)" = "${GITHUB_REF_NAME#v}"
+          "$BIN" agent-info | node -e "JSON.parse(require('fs').readFileSync(0,'utf8'))"
+          set +e
+          OUT=$("$BIN" --json 2>/dev/null); CODE=$?
+          set -e
+          test "$CODE" -eq 3
+          echo "$OUT" | node -e "const e=JSON.parse(require('fs').readFileSync(0,'utf8')); if(e.code!=='PROMPT_MISSING')process.exit(1)"
+
+      - name: Build cross-platform binaries
+        run: ./scripts/build-binaries.sh
+
+      - name: Compute Homebrew formula stanza
+        id: brew
+        run: |
+          ARM=$(shasum -a 256 dist/ags-image-cli-darwin-arm64 | awk '{print $1}')
+          MAC=$(shasum -a 256 dist/ags-image-cli-darwin-x64   | awk '{print $1}')
+          LINX=$(shasum -a 256 dist/ags-image-cli-linux-x64   | awk '{print $1}')
+          LINA=$(shasum -a 256 dist/ags-image-cli-linux-arm64 | awk '{print $1}')
+          VER="${GITHUB_REF_NAME#v}"
+          {
+            echo 'class AgsImageCli < Formula'
+            echo '  desc "Image generation from the terminal (GPT Image 2, Nano Banana, GPT-5 Image)"'
+            echo '  homepage "https://github.com/kulwantnagi/ags-image-cli"'
+            echo "  version \"$VER\""
+            echo '  license "MIT"'
+            echo
+            echo '  on_macos do'
+            echo '    if Hardware::CPU.arm?'
+            echo "      url \"https://github.com/kulwantnagi/ags-image-cli/releases/download/v$VER/ags-image-cli-darwin-arm64\""
+            echo "      sha256 \"$ARM\""
+            echo '    else'
+            echo "      url \"https://github.com/kulwantnagi/ags-image-cli/releases/download/v$VER/ags-image-cli-darwin-x64\""
+            echo "      sha256 \"$MAC\""
+            echo '    end'
+            echo '  end'
+            echo
+            echo '  on_linux do'
+            echo '    if Hardware::CPU.arm?'
+            echo "      url \"https://github.com/kulwantnagi/ags-image-cli/releases/download/v$VER/ags-image-cli-linux-arm64\""
+            echo "      sha256 \"$LINA\""
+            echo '    else'
+            echo "      url \"https://github.com/kulwantnagi/ags-image-cli/releases/download/v$VER/ags-image-cli-linux-x64\""
+            echo "      sha256 \"$LINX\""
+            echo '    end'
+            echo '  end'
+            echo
+            echo '  def install'
+            echo '    bin_name = OS.mac? ? (Hardware::CPU.arm? ? "ags-image-cli-darwin-arm64" : "ags-image-cli-darwin-x64")'
+            echo '                       : (Hardware::CPU.arm? ? "ags-image-cli-linux-arm64"  : "ags-image-cli-linux-x64")'
+            echo '    bin.install bin_name => "ags-image-cli"'
+            echo '  end'
+            echo
+            echo '  test do'
+            echo '    assert_match version.to_s, shell_output("#{bin}/ags-image-cli --version")'
+            echo '  end'
+            echo 'end'
+          } > dist/ags-image-cli.rb
+          {
+            echo '## Homebrew formula for this release'
+            echo
+            echo 'Copy `dist/ags-image-cli.rb` into the `Formula/` directory of `kulwantnagi/homebrew-tap` and commit.'
+            echo
+            echo '```ruby'
+            cat dist/ags-image-cli.rb
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            dist/ags-image-cli-darwin-arm64
+            dist/ags-image-cli-darwin-x64
+            dist/ags-image-cli-linux-x64
+            dist/ags-image-cli-linux-arm64
+            dist/ags-image-cli-windows-x64.exe
+            dist/SHA256SUMS.txt
+            dist/ags-image-cli.rb
+          generate_release_notes: true
+          fail_on_unmatched_files: true

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.claude/
+.env
+.DS_Store
+*.png
+*.jpg
+*.jpeg
+*.webp
+!ags-image-cli_logo.png
+!examples/*.png
