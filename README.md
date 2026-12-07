@@ -75,7 +75,7 @@ git clone https://github.com/kulwantnagi/ags-image-cli.git
 cd ags-image-cli && npm install && npm link
 ```
 
-**Standalone binary** (after a GitHub release is published; no Node needed):
+**Standalone binary** (no Node needed):
 
 ```bash
 # macOS (Apple Silicon)
@@ -90,9 +90,11 @@ Builds also exist for macOS Intel (`darwin-x64`), Linux (`linux-x64`, `linux-arm
 npm install -g ags-image-cli
 ```
 
-**Homebrew** (after the tap is set up):
+**Homebrew** (macOS and Linux):
 
 ```bash
+brew tap kulwantnagi/tap
+brew trust --formula kulwantnagi/tap/ags-image-cli   # newer Homebrew asks you to trust third-party taps
 brew install kulwantnagi/tap/ags-image-cli
 ```
 
