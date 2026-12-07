@@ -72,7 +72,7 @@ jobs:
           VER="${GITHUB_REF_NAME#v}"
           {
             echo 'class AgsImageCli < Formula'
-            echo '  desc "Image generation from the terminal (GPT Image 2, Nano Banana, GPT-5 Image)"'
+            echo '  desc "AGS Image CLI: GPT Image 2.6, Nano Banana 2.1 and free GPT Image 2 in the terminal"'
             echo '  homepage "https://github.com/kulwantnagi/ags-image-cli"'
             echo "  version \"$VER\""
             echo '  license "MIT"'

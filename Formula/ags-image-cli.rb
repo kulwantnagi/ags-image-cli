@@ -16,7 +16,7 @@
 # fails loudly (brew refuses formulae whose sha256 doesn't match).
 
 class AgsImageCli < Formula
-  desc "Image generation from the terminal (GPT Image 2, Nano Banana, GPT-5 Image)"
+  desc "AGS Image CLI: GPT Image 2.6, Nano Banana 2.1 and free GPT Image 2 in the terminal"
   homepage "https://github.com/kulwantnagi/ags-image-cli"
   version "8.0.0"
   license "MIT"
