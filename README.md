@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  Created by <a href="https://github.com/kulwantnagi"><strong>Kulwant Nagi</strong></a> for <strong>AI Growth Skool (AGS)</strong>
+  Created by <a href="https://github.com/kulwantnagi"><strong>Kulwant Nagi</strong></a> for <strong>AI Growth Skool (AGS)</strong><br>
+  <sub>A modified and updated version of <a href="https://github.com/paperfoot/nanaban-cli">paperfoot/nanaban-cli</a></sub>
 </p>
 
 <p align="center">
@@ -349,6 +350,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License and credits
 
-[MIT](LICENSE). Created and maintained by **Kulwant Nagi** at **AI Growth Skool**. AGS stands for AI Growth Skool. Built on MIT-licensed open-source work by Boris Djordjevic and 199 Biotechnologies; their copyright notice is kept in [LICENSE](LICENSE).
+[MIT](LICENSE). Created and maintained by **Kulwant Nagi** at **AI Growth Skool**. AGS stands for AI Growth Skool. This project is a modified and updated version of the original [nanaban-cli](https://github.com/paperfoot/nanaban-cli) by Boris Djordjevic and 199 Biotechnologies (MIT); their copyright notice is kept in [LICENSE](LICENSE).
 
 AGS Image CLI is an independent project by AI Growth Skool. It is not affiliated with or endorsed by OpenAI or Google.
